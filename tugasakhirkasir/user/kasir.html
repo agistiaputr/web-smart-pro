@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart POS - Kasir Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="kasir.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-basket-shopping"></i></div>
+                <div>
+                    <h1 style="font-size: 20px; font-weight:800; letter-spacing: -0.5px;">SmartMart Pro</h1>
+                    <p style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Operational Cashier Interface</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div id="jam" style="font-weight: 700; font-size: 14px; background: var(--bg-card); padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-color);"></div>
+                <button class="btn-top-nav" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
+                <button class="btn-top-nav" id="btn-logout" style="background: var(--pastel-purple); color: #4c3a61; border: none;"><i class="fa-solid fa-sign-out-alt"></i> Keluar</button>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <div class="panel-left">
+                <div class="metrics-grid">
+                    <div class="metric-card gross">
+                        <h3>Item Masuk</h3>
+                        <p id="lbl-cart-items">0 Jenis</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Subtotal Gross</h3>
+                        <p id="lbl-cart-subtotal">Rp 0</p>
+                    </div>
+                    <div class="metric-card net">
+                        <h3>Total Belanja Net</h3>
+                        <p id="lbl-cart-total" style="color: #2f855a;">Rp 0</p>
+                    </div>
+                </div>
+
+                <div class="card-input-bar">
+                    <div class="input-group">
+                        <i class="fa-solid fa-barcode"></i>
+                        <input type="text" id="scan-barcode" placeholder="Scan Barcode / Enter">
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <select id="dropdown-barang"></select>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <input type="number" id="input-jumlah" value="1" min="1">
+                    </div>
+                    <div>
+                        <button class="btn-add" id="btn-tambah-item"><i class="fa-solid fa-plus-circle"></i> Item Baru</button>
+                    </div>
+                </div>
+
+                <div class="table-box">
+    <div class="tabs-header">
+        <button id="tab-keranjang-btn" class="tab-btn active" onclick="switchTab('keranjang')"><i class="fa-solid fa-shopping-bag"></i> Keranjang Aktif</button>
+        <button id="tab-riwayat-btn" class="tab-btn" onclick="switchTab('riwayat')"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Nota Hari Ini</button>
+        <button id="tab-stok-btn" class="tab-btn" onclick="switchTab('stok')">📦 Cek Stok</button>
+    </div>
+
+    <div id="content-keranjang" class="tab-content" style="display: block;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 50px;">No</th>
+                    <th>Nama Produk</th>
+                    <th>Harga</th>
+                    <th style="width: 100px;">Kuantitas</th>
+                    <th>Subtotal</th>
+                    <th style="width: 120px; text-align: center;">Tindakan</th>
+                </tr>
+            </thead>
+            <tbody id="cart-table-body"></tbody>
+        </table>
+    </div>
+
+    <div id="content-riwayat" class="tab-content" style="display: none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Waktu Jam</th>
+                    <th>ID Nota</th>
+                    <th>Total Tagihan</th>
+                    <th>Metode</th>
+                    <th style="text-align: center;">Operasional Struk</th>
+                </tr>
+            </thead>
+            <tbody id="cashier-history-body"></tbody>
+        </table>
+    </div>
+
+    <div id="content-stok" class="tab-content" style="display: none;">
+        <div style="margin-bottom: 20px; max-width: 400px;">
+            <input type="text" id="search-stok" placeholder="🔍 Cari nama barang atau barcode..." oninput="searchStokBarang()" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Barcode</th>
+                    <th>Nama Barang</th>
+                    <th>Harga Jual</th>
+                    <th>Sisa Stok</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="stok-table-body"></tbody>
+        </table>
+    </div>
+</div>
+            </div>
+
+            <div class="panel-right">
+                <div class="checkout-box">
+                    <div class="billing-summary">
+                        <div class="billing-row">
+                            <span style="color: var(--text-muted);">Subtotal Item:</span>
+                            <span id="bill-subtotal" style="font-weight: 700;">Rp 0</span>
+                        </div>
+                        <div class="billing-row discount">
+                            <span>Diskon Otomatis (10%):</span>
+                            <span id="bill-diskon">- Rp 0</span>
+                        </div>
+                        <div class="billing-row">
+                            <span style="color: var(--text-muted);">PPN Pajak (11%):</span>
+                            <span id="bill-pajak" style="font-weight: 700;">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <div class="total-display">
+                        <span>TOTAL AKHIR WAJIB BAYAR:</span>
+                        <h2 id="checkout-grand-total">Rp 0</h2>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:12px; font-weight:700; color: var(--text-muted); text-transform: uppercase;">Metode Pembayaran:</label>
+                        <div class="payment-methods">
+                            <button id="method-cash" class="btn-method active" onclick="setPaymentMethod('CASH')"><i class="fa-solid fa-money-bill-wave"></i> TUNAI</button>
+                            <button id="method-qris" class="btn-method" onclick="setPaymentMethod('QRIS')"><i class="fa-solid fa-qrcode"></i> QRIS</button>
+                            <button id="method-trf" class="btn-method" onclick="setPaymentMethod('TRANSFER')"><i class="fa-solid fa-building-columns"></i> VA BANK</button>
+                            <button id="method-ewallet" class="btn-method" onclick="setPaymentMethod('E-WALLET')"><i class="fa-solid fa-wallet"></i> E-WALLET</button>
+                        </div>
+                    </div>
+
+                    <div id="cash-payment-fields" style="display: flex; flex-direction: column; gap: 12px;">
+                        <div>
+                            <label style="font-size:12px; font-weight:700; color: var(--text-muted); text-transform: uppercase;">Cash Diterima Pembeli (Rp):</label>
+                            <input type="number" id="input-uang-bayar" placeholder="Masukkan nominal uang..." style="background: var(--bg-card); font-size:16px;">
+                        </div>
+                        <div style="background:var(--pastel-yellow); padding:14px; border-radius:12px; display:flex; justify-content:space-between; font-weight:700; font-size:15px; color: #744210;">
+                            <span>Sisa Kembalian:</span>
+                            <span id="lbl-uang-kembalian">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-pay" onclick="prosesFinalisasiPembayaran()"><i class="fa-solid fa-receipt"></i> Selesaikan &amp; Cetak Struk</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-struk" class="modal">
+        <div class="modal-content">
+            <h3 style="font-weight: 800;"><i class="fa-solid fa-print" style="color:var(--accent);"></i> Nota Belanja POS</h3>
+            <div class="struk-area" id="print-struk-text"></div>
+            <button class="btn-add" style="background:var(--pastel-green); color:#1c4521; width:100%; justify-content:center; margin-bottom:10px;" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Out Struk</button>
+            <button class="btn-modal-close" onclick="tutupModalStruk()">Selesai &amp; Tutup</button>
+        </div>
+    </div>
+
+    <div id="modal-qris" class="modal"><div class="modal-content"><h3><i class="fa-solid fa-qrcode" style="color:#3182ce;"></i> QRIS Merchant Gate</h3><p style="font-size:12px; margin-bottom:12px; color:var(--text-muted);">Pindai kode QRIS Dinamis Toko</p><div style="background: white; padding: 12px; border-radius: 16px; display: inline-block; border: 2px solid var(--border-color);"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=SmartMartPOS-Simulation-QRIS" alt="QRIS"></div><h4 id="qris-total-lbl" style="margin-top:10px; font-size:20px; font-weight:800;">Rp 0</h4><button class="btn-add" style="background:var(--pastel-green); color:#1c4521; width:100%; justify-content:center; margin-top:12px;" onclick="konfirmasiMedsosLunas()"><i class="fa-solid fa-check-circle"></i> Konfirmasi Lunas</button><button class="btn-modal-close" onclick="tutupModalNonCash()">Batal</button></div></div>
+
+    <div id="modal-transfer" class="modal"><div class="modal-content"><h3><i class="fa-solid fa-building-columns" style="color:#4c51bf;"></i> Virtual Account Bank</h3><p style="font-size:13px; margin-bottom:15px; text-align: left; background: var(--bg-main); padding: 14px; border-radius: 12px; font-weight:600;"><strong>Bank Central Asia (BCA)</strong><br>No. VA Rekening: <code style="color:var(--accent); font-size:15px;">8830-1928-3940</code><br>Nama A/N: PT SMARTMART INDONESIA</p><h4 id="trf-total-lbl" style="font-size:20px; font-weight:800;">Rp 0</h4><button class="btn-add" style="background:var(--pastel-green); color:#1c4521; width:100%; justify-content:center; margin-top:12px;" onclick="konfirmasiMedsosLunas()"><i class="fa-solid fa-check-circle"></i> Konfirmasi Dana Masuk</button><button class="btn-modal-close" onclick="tutupModalNonCash()">Batal</button></div></div>
+
+    <div id="modal-wallet" class="modal"><div class="modal-content"><h3><i class="fa-solid fa-wallet" style="color:#dd6b20;"></i> Dompet Digital E-Wallet</h3><p style="font-size:12px; margin-bottom:12px; color:var(--text-muted);">Masukkan nomor HP terdaftar e-wallet pelanggan (Dana/OVO/GoPay).</p><input type="text" id="ewallet-phone" placeholder="Contoh: 0812xxxxxxxx" style="margin-bottom: 12px; text-align: center; font-size:16px;"><h4 id="ewallet-total-lbl" style="font-size:20px; font-weight:800;">Rp 0</h4><button class="btn-add" style="background:var(--pastel-pink); color:#67262c; width:100%; justify-content:center; margin-top:12px;" onclick="konfirmasiMedsosLunas()"><i class="fa-solid fa-paper-plane"></i> Kirim Push Pembayaran</button><button class="btn-modal-close" onclick="tutupModalNonCash()">Batal</button></div></div>
+
+    <!-- ✅ Import Supabase + kasir.js sebagai module -->
+    <script type="module">
+        import { supabase } from './supabase.js';
+        // Expose ke window agar kasir.js bisa akses
+        window.supabase = supabase;
+    </script>
+    <script type="module" src="kasir.js"></script>
+
+</body>
+</html>

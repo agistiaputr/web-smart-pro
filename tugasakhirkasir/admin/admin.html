@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart Admin Panel Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h1><i class="fa-solid fa-shop"></i> SmartMart</h1>
+        <p style="opacity: 0.8; font-size: 11px; letter-spacing: 1px;">MANAGEMENT CONTROL PANEL</p>
+        <div class="menu">
+            <button id="btn-dashboard" class="active" onclick="switchPage('dashboard')"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+            <button id="btn-produk" onclick="switchPage('produk')"><i class="fa-solid fa-box"></i> Manajemen Produk</button>
+            <button id="btn-riwayat" onclick="switchPage('riwayat')"><i class="fa-solid fa-history"></i> Riwayat Transaksi</button>
+            <button id="btn-logout" style="margin-top: 80px; background: #ef4444;"><i class="fa-solid fa-sign-out-alt"></i> Keluar Portal</button>
+        </div>
+    </div>
+
+    <!-- MAIN WINDOW -->
+    <div class="main">
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <h2 id="page-title" style="font-size: 20px; font-weight: 600;">Ringkasan Data Analitik</h2>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+                <div id="jam" style="font-weight: 600; font-size: 15px;"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 1: DASHBOARD -->
+        <div id="dashboard" class="page active">
+            <div class="cards">
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div class="card-info"><h3>Total Variasi</h3><h1 id="lbl-total-produk">0</h1></div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: #10b981; background: rgba(16,185,129,0.1);"><i class="fa-solid fa-receipt"></i></div>
+                    <div class="card-info"><h3>Total Nota</h3><h1 id="lbl-total-transaksi">0</h1></div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: #f59e0b; background: rgba(245,158,11,0.1);"><i class="fa-solid fa-wallet"></i></div>
+                    <div class="card-info"><h3>Omset Kotor</h3><h1 id="lbl-total-pendapatan">Rp 0</h1></div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: #ef4444; background: rgba(239,68,68,0.1);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="card-info"><h3>Stok Kritis</h3><h1 id="lbl-stok-kritis" style="color:#ef4444;">0</h1></div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="box-panel" style="margin-bottom:0;">
+                    <h3 style="color:#ef4444; margin-bottom:15px;"><i class="fa-solid fa-triangle-exclamation"></i> Peringatan Sistem: Stok Menipis (&lt; 10 Pcs)</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Nama Barang</th><th>Barcode</th><th>Sisa Stok</th></tr></thead>
+                            <tbody id="dash-stok-kritis-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="box-panel" style="margin-bottom:0;">
+                    <h3 style="color:#4f46e5; margin-bottom:15px;"><i class="fa-solid fa-fire"></i> 3 Produk Paling Laris (Top Selling)</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Nama Barang</th><th>Kuantitas Terjual</th></tr></thead>
+                            <tbody id="dash-terlaris-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: MANAJEMEN PRODUK -->
+        <div id="produk" class="page">
+            <div class="box-panel">
+                <h3 id="form-title" style="margin-bottom: 20px;"><i class="fa-solid fa-plus-circle"></i> Tambah Formulir Produk Baru</h3>
+                <input type="hidden" id="edit-id">
+                <div class="form-grid">
+                    <input type="text" id="prod-nama" placeholder="Nama Produk">
+                    <input type="number" id="prod-harga" placeholder="Harga Jual (Rp)">
+                    <input type="number" id="prod-stok" placeholder="Jumlah Stok Awal">
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="prod-barcode" placeholder="Barcode ID">
+                        <button class="btn-action" style="background:#06b6d4;" onclick="generateRandomBarcode()" title="Generate Barcode Otomatis"><i class="fa-solid fa-barcode"></i></button>
+                    </div>
+                </div>
+                <button class="btn-action" id="btn-simpan-produk" onclick="aksiSimpanProduk()"><i class="fa-solid fa-save"></i> Simpan Produk</button>
+                <button class="btn-action" id="btn-batal-edit" style="background:#64748b; display:none;" onclick="resetFormProduk()">Batal</button>
+            </div>
+
+            <div class="box-panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-list"></i> Daftar Inventori Gudang</h3>
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-search" style="color:#64748b;"></i>
+                        <input type="text" id="search-produk" placeholder="Cari berdasarkan nama atau barcode..." oninput="memuatDaftarProduk()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th style="text-align:center;">Label Barcode</th>
+                                <th>Nama Barang</th>
+                                <th>Harga Satuan</th>
+                                <th>Status Stok</th>
+                                <th>Aksi Operasional</th>
+                            </tr>
+                        </thead>
+                        <tbody id="list-produk-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: RIWAYAT TRANSAKSI -->
+        <div id="riwayat" class="page">
+            <div class="box-panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-history"></i> Log Dokumentasi Transaksi Penjualan</h3>
+                    <div style="display: flex; gap: 10px; align-items:center;">
+                        <select id="filter-metode" onchange="memuatDaftarRiwayat()" style="width: 180px; padding:8px 12px;">
+                            <option value="SEMUA">Semua Metode</option>
+                            <option value="CASH">Tunai (Cash)</option>
+                            <option value="QRIS">QRIS Digital</option>
+                            <option value="TRANSFER">VA Bank</option>
+                            <option value="E-WALLET">E-Wallet</option>
+                        </select>
+                        <button class="btn-action" style="background:#64748b;" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak PDF</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Waktu Transaksi</th>
+                                <th>ID Nota</th>
+                                <th>Rincian Pembelian Item</th>
+                                <th>Total Bersih</th>
+                                <th>Metode</th>
+                                <th>Otoritas</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="list-riwayat-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Import Supabase + admin.js sebagai module -->
+    <script type="module">
+        import { supabase } from './supabase.js';
+        // Expose ke window agar fungsi non-module di admin.js bisa akses jika perlu
+        window.supabase = supabase;
+    </script>
+    <script type="module" src="admin.js"></script>
+
+</body>
+</html>

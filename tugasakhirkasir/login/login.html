@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Mart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>">
+    
+    <script>
+        const temaTersimpan = localStorage.getItem('kantin_tema') || 'pastel';
+        document.documentElement.setAttribute('data-theme', temaTersimpan);
+    </script>
+
+    <style>
+        :root {
+            /* Pastel Palette */
+            --pastel-pink: #ff758f;
+            --pastel-pink-hover: #ff4d6d;
+            --pastel-blue: #4ea8de;
+            --pastel-blue-hover: #5390d9;
+            --pastel-green: #72efdd;
+            
+            /* Theme Config */
+            --bg-gradient: linear-gradient(135deg, #fff0f3 0%, #e8f0fe 50%, #eafaf1 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #2d3748;
+            --text-muted: #718096;
+            --input-border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Dekorasi Lingkaran Abstrak (Pastel Blobs Background) */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(90px);
+            opacity: 0.6;
+        }
+        body::before {
+            top: -60px;
+            left: -60px;
+            background: #ffccd5;
+        }
+        body::after {
+            bottom: -60px;
+            right: -60px;
+            background: #bde0fe;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 45px 35px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(255, 117, 143, 0.08), 0 10px 20px rgba(162, 210, 255, 0.12);
+            text-align: center;
+            width: 90%;
+            max-width: 385px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: 0.3s;
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Logo Badge Container */
+        .logo-container {
+            width: 85px;
+            height: 85px;
+            background: linear-gradient(135deg, #fff0f3, #eafaf1);
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 18px;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.6), 0 8px 20px rgba(114, 239, 221, 0.2);
+            border: 2px solid #fff;
+        }
+
+        .logo-icon {
+            font-size: 42px;
+            animation: bounceIn 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0) rotate(-15deg); }
+            60% { transform: scale(1.1) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .login-card h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #2d3748;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin: 6px 0 32px;
+            font-weight: 400;
+        }
+
+        /* Desain Tombol Welcome (Pink Pastel) */
+        .btn-main {
+            background: linear-gradient(135deg, var(--pastel-pink) 0%, #ff85a2 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 8px 20px rgba(255, 117, 143, 0.3);
+            outline: none;
+            margin-bottom: 12px;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-main:hover {
+            background: linear-gradient(135deg, var(--pastel-pink-hover) 0%, var(--pastel-pink) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(255, 117, 143, 0.4);
+        }
+
+        .btn-main:active {
+            transform: translateY(1px);
+        }
+
+        .btn-main:disabled {
+            background: #e2e8f0;
+            color: #a0aec0;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Desain Tombol Submit Login (Biru Pastel) */
+        #prosesLoginBtn {
+            background: linear-gradient(135deg, var(--pastel-blue) 0%, #a2d2ff 100%);
+            box-shadow: 0 8px 20px rgba(162, 210, 255, 0.4);
+        }
+        #prosesLoginBtn:hover {
+            background: linear-gradient(135deg, var(--pastel-blue-hover) 0%, var(--pastel-blue) 100%);
+            box-shadow: 0 12px 24px rgba(162, 210, 255, 0.5);
+        }
+
+        .btn-back {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-back:hover {
+            background: rgba(0,0,0,0.03);
+            color: var(--text-color);
+        }
+
+        .auth-form {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        /* Desain Input dengan Fokus Biru/Hijau Pastel */
+        .auth-input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid var(--input-border);
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.25s ease;
+            background-color: #f8fafc;
+        }
+
+        .auth-input:focus {
+            border-color: #a2d2ff;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(162, 210, 255, 0.3);
+        }
+
+        /* Tema Gelap (Opsional, dipertahankan agar tidak merusak sistem bawaan) */
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-border: #334155;
+        }
+        [data-theme="dark"] .auth-input { background: #0f172a; color: #ffffff; }
+        [data-theme="dark"] .logo-container { background: #334155; box-shadow: none; }
+        [data-theme="dark"] .login-card h1 { color: #ffffff; }
+        [data-theme="dark"] .input-group label { color: #cbd5e1; }
+        [data-theme="dark"] .btn-back:hover { background: #334155; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-container">
+            <div class="logo-icon">🍽️</div>
+        </div>
+        <h1>Smart Mart</h1>
+        <p>Aplikasi Kasir & Manajemen Stok</p>
+
+        <div id="welcomeScreen">
+            <button id="showLoginBtn" class="btn-main">🔐 Login Masuk</button>
+        </div>
+
+        <div id="loginFormArea" class="auth-form">
+            <div class="input-group">
+                <label>Email Pengguna</label>
+                <input type="email" id="emailInput" class="auth-input" placeholder="Masukkan email...">
+            </div>
+            <div class="input-group">
+                <label>Kata Sandi</label>
+                <input type="password" id="passwordInput" class="auth-input" placeholder="Masukkan password...">
+            </div>
+            <button id="prosesLoginBtn" class="btn-main">🚀 Masuk Sekarang</button>
+            <button id="btnBack" class="btn-back">⬅️ Kembali</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { supabase } from '../database/supabase.js';
+        
+        const EMAIL_ADMIN = 'admin@gmail.com'; 
+
+        async function checkSession() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                if (session.user.email === EMAIL_ADMIN) {
+                    window.location.replace('../admin/admin.html');
+                } else {
+                    window.location.replace('../user/kasir.html');
+                }
+            }
+        }
+        checkSession();
+
+        document.getElementById('showLoginBtn').addEventListener('click', () => {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('loginFormArea').style.display = 'block';
+            document.getElementById('emailInput').focus();
+        });
+
+        document.getElementById('btnBack').addEventListener('click', () => {
+            document.getElementById('loginFormArea').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+        });
+
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('prosesLoginBtn').click();
+        });
+
+        document.getElementById('prosesLoginBtn').addEventListener('click', async () => {
+            const email = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+
+            if (!email || !password) return alert('⚠️ Isi email dan password!');
+
+            const btn = document.getElementById('prosesLoginBtn');
+            btn.innerText = 'Memproses...'; btn.disabled = true;
+
+            try {
+                const savedTheme = localStorage.getItem('kantin_tema');
+                localStorage.clear(); 
+                if (savedTheme) localStorage.setItem('kantin_tema', savedTheme);
+                
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+
+                if (data.user.email === EMAIL_ADMIN) {
+                    window.location.replace('../admin/admin.html');
+                } else {
+                    window.location.replace('../user/kasir.html');
+                }
+            } catch (error) {
+                alert('❌ Login Gagal: ' + error.message);
+                btn.innerText = '🚀 Masuk Sekarang'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
